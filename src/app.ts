@@ -1,17 +1,14 @@
-import { createServer } from 'http';
-import { envs } from './config/envs';
-import { AppRoutes } from './presentation/routes';
-import { Server } from './presentation/server';
-import { WssService } from './presentation/services/wss.service';
+import { createServer } from "http";
+import { envs } from "./config/envs";
+import { AppRoutes } from "./presentation/routes";
+import { Server } from "./presentation/server";
+import { WssService } from "./presentation/services/wss.service";
 
-
-(async()=> {
+(async () => {
   main();
 })();
 
-
 function main() {
-
   const server = new Server({
     port: envs.PORT,
     // routes: AppRoutes.routes,
@@ -27,7 +24,7 @@ function main() {
 
   httpServer.listen(envs.PORT, () => {
     console.log(`server running on port ${envs.PORT}`);
-  })
+  });
 
   // server.start();
 }

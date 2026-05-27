@@ -1,25 +1,22 @@
 import { Router } from "express";
 import { TicketController } from "./controller";
 
-
 export class TicketRoutes {
+  static get routes() {
+    const router = Router();
+    const controller = new TicketController();
 
-    static get routes() {
+    router.get("/", controller.getTickets);
+    router.get("/last", controller.getLastTicketNumber);
+    router.get("/pending", controller.pendingTickets);
 
-        const router = Router();
-        const controller = new TicketController();
+    router.post("/", controller.createTicket);
 
-        router.get('/', controller.getTickets);
-        router.get('/last', controller.getLastTicketNumber);
-        router.get('/pending', controller.pendingTickets);
+    router.get("/draw/:desk", controller.drawTicket);
+    router.put("/done/:ticketId", controller.ticketFinished);
 
-        router.post('/', controller.createTicket);
+    router.get("/working-on", controller.workingOn);
 
-        router.get('/draw/:desk', controller.drawTicket);
-        router.put('/done/:ticketId', controller.ticketFinished);
-
-        router.get('/working-on', controller.workingOn);
-
-        return router;
-    }
+    return router;
+  }
 }

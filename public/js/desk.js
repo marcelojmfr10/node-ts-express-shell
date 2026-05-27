@@ -1,93 +1,95 @@
+const lblPending = document.querySelector("#lbl-pending");
+const deskHeader = document.querySelector("h1");
+const noMoreAlert = document.querySelector(".alert");
+const currentTicketlbl = document.querySelector("small");
 
-const lblPending = document.querySelector('#lbl-pending');
-const deskHeader = document.querySelector('h1');
-const noMoreAlert = document.querySelector('.alert');
-const currentTicketlbl = document.querySelector('small');
-
-const btnDraw = document.querySelector('#btn-draw');
-const btnDone = document.querySelector('#btn-done');
+const btnDraw = document.querySelector("#btn-draw");
+const btnDone = document.querySelector("#btn-done");
 
 const searchParams = new URLSearchParams(window.location.search);
-if (!searchParams.has('escritorio')) {
-    window.location = 'index.html';
-    throw new Error('Escritorio es requerido');
+if (!searchParams.has("escritorio")) {
+  window.location = "index.html";
+  throw new Error("Escritorio es requerido");
 }
 
-const deskNumber = searchParams.get('escritorio');
+const deskNumber = searchParams.get("escritorio");
 let workingTicket = null;
 deskHeader.innerText = deskNumber;
 
 function checkTicketCount(currentCount = 0) {
-    if (currentCount === 0) {
-        noMoreAlert.classList.remove('d-none');
-    } else {
-        noMoreAlert.classList.add('d-none');
-    }
+  if (currentCount === 0) {
+    noMoreAlert.classList.remove("d-none");
+  } else {
+    noMoreAlert.classList.add("d-none");
+  }
 
-    lblPending.innerHTML = currentCount;
+  lblPending.innerHTML = currentCount;
 }
 
 async function loadInitialCount() {
-    const pendingTickets = await fetch('/api/ticket/pending').then(resp => resp.json());
-    checkTicketCount(pendingTickets.length);
+  const pendingTickets = await fetch("/api/ticket/pending").then((resp) =>
+    resp.json(),
+  );
+  checkTicketCount(pendingTickets.length);
 }
 
 async function getTicket() {
-    await finishTicket();
-    
-    const { status, ticket, message } = await fetch(`/api/ticket/draw/${deskNumber}`).then(resp => resp.json());
+  await finishTicket();
 
-    if (status === 'error') {
-        currentTicketlbl.innerText = message;
-        return;
-    }
+  const { status, ticket, message } = await fetch(
+    `/api/ticket/draw/${deskNumber}`,
+  ).then((resp) => resp.json());
 
-    workingTicket = ticket;
-    currentTicketlbl.innerText = ticket.number;
+  if (status === "error") {
+    currentTicketlbl.innerText = message;
+    return;
+  }
+
+  workingTicket = ticket;
+  currentTicketlbl.innerText = ticket.number;
 }
 
 async function finishTicket() {
-    if (!workingTicket) return;
+  if (!workingTicket) return;
 
-    const { status, message } = await fetch(`/api/ticket/done/${workingTicket.id}`, {
-        method: 'PUT'
-    }).then(resp => resp.json());
+  const { status, message } = await fetch(
+    `/api/ticket/done/${workingTicket.id}`,
+    {
+      method: "PUT",
+    },
+  ).then((resp) => resp.json());
 
-    if (status === 'ok') {
-        workingTicket = null;
-        currentTicketlbl.innerHTML = 'Nadie';
-    }
+  if (status === "ok") {
+    workingTicket = null;
+    currentTicketlbl.innerHTML = "Nadie";
+  }
 }
 
 function connectToWebSockets() {
+  const socket = new WebSocket("ws://localhost:3000/ws");
 
-    const socket = new WebSocket('ws://localhost:3000/ws');
+  socket.onmessage = (event) => {
+    // console.log(event.data); //on-ticket-count-changed
+    const { type, payload } = JSON.parse(event.data);
+    if (type !== "on-ticket-count-changed") return;
+    checkTicketCount(payload);
+  };
 
-    socket.onmessage = (event) => {
-        // console.log(event.data); //on-ticket-count-changed
-        const { type, payload } = JSON.parse(event.data);
-        if (type !== 'on-ticket-count-changed') return;
-        checkTicketCount(payload);
-    };
+  socket.onclose = (event) => {
+    console.log("Connection closed");
+    setTimeout(() => {
+      console.log("retrying to connect");
+      connectToWebSockets();
+    }, 1500);
+  };
 
-    socket.onclose = (event) => {
-        console.log('Connection closed');
-        setTimeout(() => {
-            console.log('retrying to connect');
-            connectToWebSockets();
-        }, 1500);
-
-    };
-
-    socket.onopen = (event) => {
-        console.log('Connected');
-    };
-
+  socket.onopen = (event) => {
+    console.log("Connected");
+  };
 }
 
-btnDraw.addEventListener('click', getTicket);
-btnDone.addEventListener('click', finishTicket);
-
+btnDraw.addEventListener("click", getTicket);
+btnDone.addEventListener("click", finishTicket);
 
 loadInitialCount();
 connectToWebSockets();
