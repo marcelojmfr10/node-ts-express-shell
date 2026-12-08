@@ -1,14 +1,49 @@
-# Rest Project + TypeScript
+# 13-socket-server
 
-Este proyecto previamente inicializado tiene todo lo necesario para trabajar con TypeScript, Express y Rest.
+Sistema de colas de tickets: REST Express + WebSocket.
 
-Cada paso de su configuración ya se ha realizado previamente en el curso, por lo que solo es necesario clonar el proyecto y comenzar a trabajar.
+## Stack
 
+- Express 4.18.2
+- TypeScript 5.2.2
+- ws 8.18.2
 
-## Instalación
+## Arquitectura
 
-1. Clonar .env.template a .env y configurar las variables de entorno
-2. Ejecutar `npm install` para instalar las dependencias
-3. En caso de necesitar base de datos, configurar el docker-compose.yml y ejecutar `docker-compose up -d` para levantar los servicios deseados.
-4. Ejecutar `npm run dev` para levantar el proyecto en modo desarrollo
+- HTTP y WSS comparten servidor; cada cambio en tickets se notifica por WebSocket.
+- Datos en memoria.
 
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `src/presentation/tickets/` | Controller y rutas `/api/ticket` |
+| `src/presentation/services/` | `TicketService` y `WssService` |
+| `src/domain/interfaces/` | Ticket |
+| `public/` | Frontend estático |
+
+## Puesta en marcha
+
+```bash
+npm install
+cp .env.template .env   # completar valores
+npm run dev
+```
+
+### Variables de entorno
+
+Definidas a partir de `.env.template`:
+
+- `PORT`
+
+## Scripts
+
+| Comando | Ejecuta |
+|---|---|
+| `npm run dev` | `tsnd --respawn --clear src/app.ts` |
+| `npm run build` | `rimraf ./dist && tsc` |
+| `npm start` | `npm run build && node dist/app.js` |
+
+## Notas
+
+- Estado en memoria.
